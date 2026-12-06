@@ -237,7 +237,34 @@ public final class Harness {
         return Long.parseLong(json, i, j, 10);
     }
 
+    private static long rssCacheMb = -1;
+    private static long rssCacheAt = 0;
+
+    /** RSS of the process in MB (Linux: /proc/self/status; Windows: working set via powershell). -1 if unavailable. */
     static long rssMb() {
+        long now = System.nanoTime();
+        if (rssCacheAt != 0 && now - rssCacheAt < 1_000_000_000L) return rssCacheMb;
+        rssCacheAt = now;
+        rssCacheMb = probeRssMb();
+        return rssCacheMb;
+    }
+
+    private static long probeRssMb() {
+        if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
+            try {
+                long pid = ProcessHandle.current().pid();
+                Process p = new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command",
+                        "(Get-Process -Id " + pid + ").WorkingSet64").redirectErrorStream(true).start();
+                String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                p.waitFor();
+                for (String line : out.split("\\R")) {
+                    line = line.trim();
+                    if (line.matches("\\d+")) return Long.parseLong(line) / (1024 * 1024);
+                }
+            } catch (Exception ignored) {
+            }
+            return -1;
+        }
         try {
             for (String l : Files.readAllLines(Path.of("/proc/self/status")))
                 if (l.startsWith("VmRSS:")) return Long.parseLong(l.replaceAll("\\D", "")) / 1024;

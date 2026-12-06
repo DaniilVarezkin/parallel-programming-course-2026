@@ -1,25 +1,21 @@
 package lab3;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.*;
+import java.util.concurrent.*;
 
 /**
  * Your stage 2 solution. Run: ./run.sh --impl lab3.StudentAggregator --rate 100
  */
 public class StudentAggregator implements Aggregator {
     private final Kit kit;
-    private ExecutorService pool;
+    private final ExecutorService pool;
     private long marginMs = 0;
+    private final Map<String, Semaphore> semaphores = new ConcurrentHashMap<>();
 
     public StudentAggregator(Kit kit) {
         this.kit = kit;
         pool = Executors.newFixedThreadPool(kit.intOption("pool", 64));
-        marginMs = kit.intOption("margin", 0);
+        marginMs = kit.intOption("margin", 20);
     }
 
     @Override
@@ -29,7 +25,10 @@ public class StudentAggregator implements Aggregator {
 
         for (Search.Route route : s.routes()) {
             for (Flight flight : route.flights()) {
-                fetchedPrices.computeIfAbsent(flight.priceKey(), key -> fetchPrice(s, key));
+                semaphores.computeIfAbsent(flight.airline(), airline -> new Semaphore(kit.limit(airline)));
+                fetchedPrices.computeIfAbsent(flight.priceKey(),
+                        key -> fetchPrice(s, key, semaphores.get(flight.airline()))
+                );
             }
         }
 
@@ -57,7 +56,7 @@ public class StudentAggregator implements Aggregator {
                         }
                         Answer.Status status = Answer.Status.PRICED;
 
-                        if(noSeats) {
+                        if (noSeats) {
                             status = Answer.Status.NO_SEATS;
                         } else if (hasUnknown) {
                             status = Answer.Status.UNPRICED;
@@ -71,20 +70,34 @@ public class StudentAggregator implements Aggregator {
                 });
     }
 
-    private CompletableFuture<PriceResult> fetchPrice(Search s, PriceKey key) {
+    private CompletableFuture<PriceResult> fetchPrice(Search s, PriceKey key, Semaphore semaphore) {
+
+
         return CompletableFuture.supplyAsync(() -> {
+            boolean acquired = false;
             try {
-                PriceResult result =  kit.client().get(key, s.id(), s.remaining().minusMillis(marginMs));
-                if(!result.ok()
-                        && result.kind() == PriceResult.Kind.ERR
-                        && s.remaining().minusMillis(marginMs).toMillis() >= 0L
-                ) {
-                    result =  kit.client().get(key, s.id(), s.remaining().minusMillis(marginMs));
+                if(s.remaining().minusMillis(marginMs).toMillis() >= 0L) {
+                    semaphore.acquire();
+                    acquired = true;
+                    PriceResult result = kit.client().get(key, s.id(), s.remaining().minusMillis(marginMs));
+                    if (!result.ok()
+                            && result.kind() == PriceResult.Kind.ERR
+                            && s.remaining().minusMillis(marginMs).toMillis() >= 0L
+                    ) {
+                        result = kit.client().get(key, s.id(), s.remaining().minusMillis(marginMs));
+                    }
+                    return result;
+                } else {
+                    return PriceResult.TIMEOUT;
                 }
-                return result;
+
             } catch (InterruptedException ex) {
                 Thread.currentThread().interrupt();
                 return PriceResult.TIMEOUT;
+            }
+            finally {
+                if(acquired)
+                    semaphore.release();
             }
         }, pool);
     }
