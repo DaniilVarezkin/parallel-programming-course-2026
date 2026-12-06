@@ -4,11 +4,11 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * One search: price the candidate routes and answer before {@code deadlineNanos} (System.nanoTime() scale).
- * The deadline is 300 ms after the planned start of the search.
+ * Один поиск: оцените стоимость кандидатов маршрутов и дайте ответ до {@code deadlineNanos} (масштаб System.nanoTime()).
+ * Крайний срок — 300 мс после запланированного начала поиска.
  *
- * @param id      search id, send it with every airline request of this search
- * @param routes  candidate routes; the answer refers to them by index in this list
+ * @param id идентификатор поиска, отправляйте его с каждым запросом авиакомпании для этого поиска
+ * @param routes кандидаты маршрутов; ответ относится к ним по индексу в этом списке
  */
 public record Search(long id, String from, String to, int day, List<Route> routes, long deadlineNanos) {
 

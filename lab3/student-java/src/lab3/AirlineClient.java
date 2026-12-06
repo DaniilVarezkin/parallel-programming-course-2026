@@ -9,13 +9,15 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Client of the airline mock. Thread-safe; create one per process and share it.
+* Клиент симулятора авиакомпании. Потокобезопасный; создавайте один на процесс и используйте его совместно.
  *
- * <p>Requests go over a few TCP connections (all requests to one airline over the same one). Each connection
- * has one reader thread that completes the answers. The client does not retry, does not limit and has no deadlines of its own: that is your job.
+ * <p>Запросы проходят через несколько TCP-соединений (все запросы к одной авиакомпании через одно и то же
+ * соединение). Каждое соединение имеет один поток-читатель, который обрабатывает ответы. Клиент не делает
+ * повторных попыток, не ограничивает количество запросов и не имеет собственных сроков выполнения:
+ * это ваша задача.
  *
- * <p>Every request counts against the airline's limit until it is answered or cancelled. A request that is
- * neither answered nor cancelled when the search is done is an <b>orphan</b>.
+ * <p>Каждый запрос учитывается в лимите авиакомпании до тех пор, пока он не будет выполнен или отменен.
+ * Запрос, который ни выполнен, ни отменен после завершения поиска, является <b>сиротой</b>.
  */
 public final class AirlineClient implements AutoCloseable {
     private final Connection[] conns;
@@ -29,8 +31,8 @@ public final class AirlineClient implements AutoCloseable {
     public AirlineClient() throws IOException { this("127.0.0.1", 7700, 8); }
 
     /**
-     * Blocking request. Returns the answer, or {@link PriceResult#TIMEOUT} if none came within {@code timeout};
-     * in that case, and on interrupt, the request is cancelled at the airline (CANCEL is sent).
+     * Блокирующий запрос. Возвращает ответ или {@link PriceResult#TIMEOUT}, если ответ не поступил в течение {@code timeout};
+     * в этом случае, а также при прерывании, запрос отменяется у авиакомпании (отправляется CANCEL).
      */
     public PriceResult get(PriceKey key, long searchId, Duration timeout) throws InterruptedException {
         Call c = start(key, searchId);
@@ -54,7 +56,9 @@ public final class AirlineClient implements AutoCloseable {
      * complete the future object only: the airline keeps working on the request, it still counts against the
      * airline's limit, and it becomes an orphan if the search is done before the airline answers.
      */
-    public PriceCall getAsync(PriceKey key, long searchId) { return start(key, searchId); }
+    public PriceCall getAsync(PriceKey key, long searchId) {
+        return start(key, searchId);
+    }
 
     private Call start(PriceKey key, long searchId) {
         // One airline always uses the same connection: a CANCEL then reaches the mock before any later request
@@ -63,7 +67,8 @@ public final class AirlineClient implements AutoCloseable {
         return conn.send(key, searchId);
     }
 
-    @Override public void close() {
+    @Override
+    public void close() {
         for (Connection c : conns) c.close();
     }
 
@@ -72,11 +77,18 @@ public final class AirlineClient implements AutoCloseable {
         final long reqId;
         final CompletableFuture<PriceResult> future = new CompletableFuture<>();
 
-        Call(Connection conn, long reqId) { this.conn = conn; this.reqId = reqId; }
+        Call(Connection conn, long reqId) {
+            this.conn = conn;
+            this.reqId = reqId;
+        }
 
-        @Override public CompletableFuture<PriceResult> future() { return future; }
+        @Override
+        public CompletableFuture<PriceResult> future() {
+            return future;
+        }
 
-        @Override public boolean cancel() {
+        @Override
+        public boolean cancel() {
             if (conn.calls.remove(reqId) == null) return false;   // already answered
             conn.write("CANCEL " + reqId);
             future.completeExceptionally(new CancellationException("request " + reqId + " cancelled"));
@@ -133,7 +145,8 @@ public final class AirlineClient implements AutoCloseable {
                 }
             } catch (IOException ignored) {
             } finally {
-                for (Call c : calls.values()) c.future.completeExceptionally(new IOException("airline mock connection closed"));
+                for (Call c : calls.values())
+                    c.future.completeExceptionally(new IOException("airline mock connection closed"));
             }
         }
 
@@ -158,7 +171,10 @@ public final class AirlineClient implements AutoCloseable {
         }
 
         void close() {
-            try { sock.close(); } catch (IOException ignored) {}
+            try {
+                sock.close();
+            } catch (IOException ignored) {
+            }
         }
     }
 }

@@ -3,11 +3,11 @@ package lab3;
 /**
  * Airline answer.
  * <ul>
- *   <li>{@code OK}: live prices of the airline's flights on the segment that still have seats.
- *       A flight of this segment missing from the list has no seats.</li>
- *   <li>{@code ERR}: temporary error, the request may be repeated.</li>
- *   <li>{@code LIMIT}: the airline already had its limit of unanswered requests; this one was refused.</li>
- *   <li>{@code TIMEOUT}: only from {@link AirlineClient#get}: no answer within the timeout, the request was cancelled.</li>
+ *   <li>{@code OK}: текущие цены на рейсы авиакомпании по сегменту, где еще есть места.
+ *       Рейс этого сегмента, отсутствующий в списке, не имеет мест.</li>
+ *   <li>{@code ERR}: временная ошибка, запрос можно повторить.</li>
+ *   <li>{@code LIMIT}: Авиакомпания уже достигла своего лимита необработанных запросов; этот был отклонён.</li>
+ *   <li>{@code TIMEOUT}: только из {@link AirlineClient#get}:нет ответа в течение установленного времени, запрос был отменен.</li>
  * </ul>
  */
 public final class PriceResult {
@@ -32,7 +32,7 @@ public final class PriceResult {
     public int flightId(int i) { return flightIds[i]; }
     public int price(int i) { return prices[i]; }
 
-    /** @return live price of the flight, or -1 if it is not in the answer (no seats). Only meaningful for OK. */
+    /** @return текущая цена билета, или -1, если её нет в ответе (нет мест). Имеет смысл только для OK. */
     public int priceOf(int flightId) {
         for (int i = 0; i < flightIds.length; i++) if (flightIds[i] == flightId) return prices[i];
         return -1;

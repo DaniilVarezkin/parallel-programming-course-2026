@@ -10,7 +10,6 @@ import lab3.stage1.parallel1.RouteChunk;
 import lab3.stage1.parallel1.RouteSolverParallel;
 import lab3.stage1.parallel2.RouteSolverForkJoin;
 import lab3.stage1.parallel3.RouteSolverFine;
-import lab3.stage1.parallel4.RouteSolverSingle;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -125,7 +124,9 @@ public final class Bench {
         System.out.println("записано: " + csv);
     }
 
-    /** Один прогон solve() выбранной реализации. */
+    /**
+     * Один прогон solve() выбранной реализации.
+     */
     private static SearchResult runOnce(ScheduleIndex index, Query query, String impl, int threads, int threshold) {
         if (impl.equals("sequential")) {
             return new RouteSolver(index, query).solve();
@@ -136,20 +137,21 @@ public final class Bench {
         if (impl.equals("parallel3")) {
             return new RouteSolverFine(index, query, threads, threshold).solve();
         }
-        if (impl.equals("parallel4")) {
-            return new RouteSolverSingle(index, query, threads, threshold).solve();
-        }
         return new RouteSolverParallel(index, query, threads).solve();
     }
 
-    /** Один прогон solve() с замером времени (мс). */
+    /**
+     * Один прогон solve() с замером времени (мс).
+     */
     private static double timeOnce(ScheduleIndex index, Query query, String impl, int threads, int threshold) {
         long t0 = System.nanoTime();
         runOnce(index, query, impl, threads, threshold);
         return (System.nanoTime() - t0) / 1_000_000.0;
     }
 
-    /** Сверка выбранной реализации с последовательной (count и top-10). */
+    /**
+     * Сверка выбранной реализации с последовательной (count и top-10).
+     */
     private static void verify(ScheduleIndex index, List<Query> selected, String impl, List<Integer> threadValues, int threshold) {
         int fails = 0;
         for (Query query : selected) {
@@ -164,7 +166,9 @@ public final class Bench {
         System.out.println(fails == 0 ? "VERIFY: OK" : "VERIFY: FAIL (" + fails + ")");
     }
 
-    /** Замер «работа по потокам» для всех выбранных запросов (parallel1 — по кускам, parallel3 — по потокам пула). */
+    /**
+     * Замер «работа по потокам» для всех выбранных запросов (parallel1 — по кускам, parallel3 — по потокам пула).
+     */
     private static void writeWorkReport(Path outDir, ScheduleIndex index, List<Query> selected, String impl, int threads, int threshold) throws IOException {
         if (!impl.equals("parallel1") && !impl.equals("parallel3")) {
             System.err.println("--work поддерживается для parallel1 и parallel3");
@@ -243,7 +247,9 @@ public final class Bench {
         return v;
     }
 
-    /** Развёртка по порогу для выбранных запросов (обычно один тяжёлый) при заданном числе потоков. */
+    /**
+     * Развёртка по порогу для выбранных запросов (обычно один тяжёлый) при заданном числе потоков.
+     */
     private static void writeThresholdSweep(Path outDir, ScheduleIndex index, List<Query> selected, String impl,
                                             Map<String, String> a, int runs, int warmup) throws IOException {
         List<Integer> thresholds = parseThreads(a.getOrDefault("thresholds", "1,10,100,1000"));
@@ -267,5 +273,6 @@ public final class Bench {
         }
     }
 
-    private Bench() {}
+    private Bench() {
+    }
 }
