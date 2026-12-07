@@ -2,3 +2,4 @@ data/schedule.bin
 student-java/out/
 student-cpp/out/
 /out
+student-java/mock/out
