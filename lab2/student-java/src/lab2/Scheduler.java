@@ -182,24 +182,19 @@ public final class Scheduler {
         }
     }
 
-    /**
-     * Ждать, пока cond не станет true. До этого поток не попадает в enabled.
-     */
+
+    /** Ждать, пока cond не станет true. Поток отдаёт ход; если cond ложно, он не попадает
+     *  в enabled, пока условие не выполнится. Когда true — лог "await done", и (как point())
+     *  пауза перед следующей операцией обязательна. */
     public static void await(BooleanSupplier cond) {
-//        Scheduler sch = current();
-//        ThreadInfo info = sch.currentInfo();
-//        while (!cond.getAsBoolean()) {
-//            info.cond = cond;
-//            try {
-//                info.pauseCurrentThread(ThreadState.WAIT_COND);
-//            } catch (InterruptedException e) {
-//                Thread.currentThread().interrupt();
-//                return;
-//            }
-//        }
-//        info.cond = null;
-//        info.state = ThreadState.WAIT_STEP;
-        throw new UnsupportedOperationException();
+        ThreadInfo me = currentThread();
+        me.cond = cond;
+        acquireThread(me);            // пауза + ожидание, пока планировщик не увидит cond == true
+        me.cond = null;
+        me.needPause = true;          // как point(): перед следующей операцией пауза обязательна
+        if (current().logging) {
+            log("await done");
+        }
     }
 
     public static ThreadInfo currentThread() {
@@ -244,6 +239,7 @@ public final class Scheduler {
                 .filter(t -> t.waitingFor == null
                         || t.waitingFor.owner == null
                         || t.waitingFor.owner == t)
+                .filter(t -> t.cond == null || t.cond.getAsBoolean())
                 .map(t -> t.id)
                 .toList();
     }
