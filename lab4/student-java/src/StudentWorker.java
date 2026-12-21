@@ -1,5 +1,6 @@
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 
 final class StudentWorker {
     final static int MAX_RECORDS = 64;
@@ -39,6 +40,16 @@ final class StudentWorker {
     }
 
     static void map(Broker.Chunk chunk, int partitions, int level, Broker broker) throws Exception {
+        switch (level) {
+            case 1: byLevel1(chunk, partitions, broker); break;
+            case 2:
+            case 3: byLevel2(chunk, partitions, broker); break;
+            case 4: byLevel4(chunk, partitions, broker); break;
+        }
+    }
+
+    static void byLevel1(Broker.Chunk chunk, int partitions, Broker broker) throws Exception
+    {
         for (var row : chunk.rows()) {
             String[] cols = parse(row);
 
@@ -57,7 +68,70 @@ final class StudentWorker {
             long amount = Long.parseLong(cols[2]);
 
             var p = partition(category, partitions);
-            broker.append(p, order_id, category, amount);
+            broker.append(p, chunk.id() + ":" + order_id, category, amount);
+        }
+        broker.ack(chunk.tag());
+    }
+
+    static void byLevel2(Broker.Chunk chunk, int partitions, Broker broker) throws Exception
+    {
+        HashMap<String, Long> sumByCategory = new HashMap<>();
+
+        for (var row : chunk.rows()) {
+            String[] cols = parse(row);
+
+            if (cols == null) {
+                broker.dlq(row);
+                continue;
+            }
+
+            var status = cols[3];
+            if (!status.equals("PAID")) {
+                continue;
+            }
+
+            var category = cols[1];
+            long amount = Long.parseLong(cols[2]);
+
+            sumByCategory.merge(category, amount, Long::sum);
+        }
+
+        for(var e : sumByCategory.entrySet()) {
+            var category = e.getKey();
+
+            var p = partition(category, partitions);
+            broker.append(p, chunk.id() + ":" + category, category, e.getValue());
+        }
+        broker.ack(chunk.tag());
+    }
+
+    static void byLevel4(Broker.Chunk chunk, int partitions, Broker broker) throws Exception {
+        HashMap<String, Long> sumByCategory = new HashMap<>();
+
+        for (var row : chunk.rows()) {
+            String[] cols = parse(row);
+
+            if (cols == null) {
+                broker.dlq(row);
+                continue;
+            }
+
+            var status = cols[3];
+            if (!status.equals("PAID")) {
+                continue;
+            }
+
+            var category = cols[1];
+            long amount = Long.parseLong(cols[2]);
+
+            sumByCategory.merge(category, amount, Long::sum);
+        }
+
+        for(var e : sumByCategory.entrySet()) {
+            var category = e.getKey();
+
+            var p = partition(category, partitions);
+            broker.append(p, chunk.id() + ":" + category, category, e.getValue());
         }
         broker.ack(chunk.tag());
     }
@@ -65,6 +139,7 @@ final class StudentWorker {
     static void reduce(int partition, int level, Broker broker) throws Exception {
         int offset = broker.offset(partition);
         HashMap<String, Long> totalSum = new HashMap<>();
+        HashSet<String> usedKeys = new HashSet<>();
 
         while (true) {
             var batch = broker.read(partition, offset, MAX_RECORDS);
@@ -74,7 +149,10 @@ final class StudentWorker {
             }
 
             for (var record : batch.records()) {
-                totalSum.merge(record.category(), record.value(), Long::sum);
+                if(!usedKeys.contains(record.key())) {
+                    totalSum.merge(record.category(), record.value(), Long::sum);
+                    usedKeys.add(record.key());
+                }
 
                 offset = record.offset() + 1;
                 broker.commit(partition, offset);
