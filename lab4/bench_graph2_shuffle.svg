@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="540" viewBox="0 0 880 540" font-family="Segoe UI, Arial, sans-serif"><rect width="880" height="540" fill="#ffffff"/><text x="440" y="34" text-anchor="middle" font-size="20" font-weight="600" fill="#222">График 2. Записей в журнале shuffle (число партиций P=4)</text>
+<line x1="90" y1="60.0" x2="840" y2="60.0" stroke="#e8e8e8"/>
+<text x="80" y="64.0" text-anchor="end" font-size="12" fill="#666">39438</text>
+<line x1="90" y1="140.0" x2="840" y2="140.0" stroke="#e8e8e8"/>
+<text x="80" y="144.0" text-anchor="end" font-size="12" fill="#666">31550</text>
+<line x1="90" y1="220.0" x2="840" y2="220.0" stroke="#e8e8e8"/>
+<text x="80" y="224.0" text-anchor="end" font-size="12" fill="#666">23663</text>
+<line x1="90" y1="300.0" x2="840" y2="300.0" stroke="#e8e8e8"/>
+<text x="80" y="304.0" text-anchor="end" font-size="12" fill="#666">15775</text>
+<line x1="90" y1="380.0" x2="840" y2="380.0" stroke="#e8e8e8"/>
+<text x="80" y="384.0" text-anchor="end" font-size="12" fill="#666">7888</text>
+<line x1="90" y1="460.0" x2="840" y2="460.0" stroke="#e8e8e8"/>
+<text x="80" y="464.0" text-anchor="end" font-size="12" fill="#666">0</text>
+<line x1="90.0" y1="60" x2="90.0" y2="460" stroke="#f4f4f4"/>
+<text x="90.0" y="484" text-anchor="middle" font-size="13" fill="#333">Level 1</text>
+<line x1="465.0" y1="60" x2="465.0" y2="460" stroke="#f4f4f4"/>
+<text x="465.0" y="484" text-anchor="middle" font-size="13" fill="#333">Level 2</text>
+<line x1="840.0" y1="60" x2="840.0" y2="460" stroke="#f4f4f4"/>
+<text x="840.0" y="484" text-anchor="middle" font-size="13" fill="#333">Level 4</text>
+<line x1="90" y1="460" x2="840" y2="460" stroke="#333" stroke-width="1.5"/>
+<line x1="90" y1="60" x2="90" y2="460" stroke="#333" stroke-width="1.5"/>
+<text x="465.0" y="514" text-anchor="middle" font-size="14" fill="#333">Уровень</text>
+<text x="26" y="260.0" text-anchor="middle" font-size="14" fill="#333" transform="rotate(-90 26 260.0)">Записей в shuffle</text>
+<rect x="152.5" y="121.0" width="125.0" height="339.0" fill="#1f77b4" rx="3"/>
+<text x="215.0" y="113.0" text-anchor="middle" font-size="13" fill="#222">33422</text>
+<rect x="402.5" y="447.8" width="125.0" height="12.2" fill="#d62728" rx="3"/>
+<text x="465.0" y="439.8" text-anchor="middle" font-size="13" fill="#222">1200</text>
+<rect x="652.5" y="447.5" width="125.0" height="12.5" fill="#2ca02c" rx="3"/>
+<text x="715.0" y="439.5" text-anchor="middle" font-size="13" fill="#222">1233</text>
+</svg>

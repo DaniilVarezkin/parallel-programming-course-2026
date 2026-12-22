@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="540" viewBox="0 0 880 540" font-family="Segoe UI, Arial, sans-serif"><rect width="880" height="540" fill="#ffffff"/><text x="440" y="34" text-anchor="middle" font-size="20" font-weight="600" fill="#222">График 1. Время выполнения от числа партиций P (среднее из прогонов)</text>
+<line x1="90" y1="60.0" x2="840" y2="60.0" stroke="#e8e8e8"/>
+<text x="80" y="64.0" text-anchor="end" font-size="12" fill="#666">2.45</text>
+<line x1="90" y1="140.0" x2="840" y2="140.0" stroke="#e8e8e8"/>
+<text x="80" y="144.0" text-anchor="end" font-size="12" fill="#666">1.96</text>
+<line x1="90" y1="220.0" x2="840" y2="220.0" stroke="#e8e8e8"/>
+<text x="80" y="224.0" text-anchor="end" font-size="12" fill="#666">1.47</text>
+<line x1="90" y1="300.0" x2="840" y2="300.0" stroke="#e8e8e8"/>
+<text x="80" y="304.0" text-anchor="end" font-size="12" fill="#666">0.98</text>
+<line x1="90" y1="380.0" x2="840" y2="380.0" stroke="#e8e8e8"/>
+<text x="80" y="384.0" text-anchor="end" font-size="12" fill="#666">0.49</text>
+<line x1="90" y1="460.0" x2="840" y2="460.0" stroke="#e8e8e8"/>
+<text x="80" y="464.0" text-anchor="end" font-size="12" fill="#666">0.00</text>
+<line x1="90.0" y1="60" x2="90.0" y2="460" stroke="#f4f4f4"/>
+<text x="90.0" y="484" text-anchor="middle" font-size="13" fill="#333">1</text>
+<line x1="340.0" y1="60" x2="340.0" y2="460" stroke="#f4f4f4"/>
+<text x="340.0" y="484" text-anchor="middle" font-size="13" fill="#333">2</text>
+<line x1="590.0" y1="60" x2="590.0" y2="460" stroke="#f4f4f4"/>
+<text x="590.0" y="484" text-anchor="middle" font-size="13" fill="#333">4</text>
+<line x1="840.0" y1="60" x2="840.0" y2="460" stroke="#f4f4f4"/>
+<text x="840.0" y="484" text-anchor="middle" font-size="13" fill="#333">8</text>
+<line x1="90" y1="460" x2="840" y2="460" stroke="#333" stroke-width="1.5"/>
+<line x1="90" y1="60" x2="90" y2="460" stroke="#333" stroke-width="1.5"/>
+<text x="465.0" y="514" text-anchor="middle" font-size="14" fill="#333">Число партиций P</text>
+<text x="26" y="260.0" text-anchor="middle" font-size="14" fill="#333" transform="rotate(-90 26 260.0)">Время, с</text>
+<polyline points="90.0,112.2 340.0,146.5 590.0,118.2 840.0,116.6" fill="none" stroke="#1f77b4" stroke-width="2.6"/>
+<circle cx="90.0" cy="112.2" r="4.5" fill="#1f77b4"/>
+<text x="90.0" y="101.2" text-anchor="middle" font-size="12" fill="#1f77b4">2.13</text>
+<circle cx="340.0" cy="146.5" r="4.5" fill="#1f77b4"/>
+<text x="340.0" y="135.5" text-anchor="middle" font-size="12" fill="#1f77b4">1.92</text>
+<circle cx="590.0" cy="118.2" r="4.5" fill="#1f77b4"/>
+<text x="590.0" y="107.2" text-anchor="middle" font-size="12" fill="#1f77b4">2.09</text>
+<circle cx="840.0" cy="116.6" r="4.5" fill="#1f77b4"/>
+<text x="840.0" y="105.6" text-anchor="middle" font-size="12" fill="#1f77b4">2.10</text>
+<line x1="620" y1="68" x2="650" y2="68" stroke="#1f77b4" stroke-width="2.6"/>
+<text x="658" y="72" font-size="13" fill="#333">Level 1 (append на каждый заказ)</text>
+<polyline points="90.0,378.7 340.0,374.1 590.0,377.7 840.0,377.2" fill="none" stroke="#d62728" stroke-width="2.6"/>
+<circle cx="90.0" cy="378.7" r="4.5" fill="#d62728"/>
+<text x="90.0" y="367.7" text-anchor="middle" font-size="12" fill="#d62728">0.50</text>
+<circle cx="340.0" cy="374.1" r="4.5" fill="#d62728"/>
+<text x="340.0" y="363.1" text-anchor="middle" font-size="12" fill="#d62728">0.53</text>
+<circle cx="590.0" cy="377.7" r="4.5" fill="#d62728"/>
+<text x="590.0" y="366.7" text-anchor="middle" font-size="12" fill="#d62728">0.50</text>
+<circle cx="840.0" cy="377.2" r="4.5" fill="#d62728"/>
+<text x="840.0" y="366.2" text-anchor="middle" font-size="12" fill="#d62728">0.51</text>
+<line x1="620" y1="92" x2="650" y2="92" stroke="#d62728" stroke-width="2.6"/>
+<text x="658" y="96" font-size="13" fill="#333">Level 2 (Combiner, &lt;=1 append на категорию)</text>
+</svg>
